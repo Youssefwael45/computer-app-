@@ -4,11 +4,11 @@ const app = require('./app');
 require('./db');
 const PORT = 3000;
 
- var http = require('http');
- http.createServer(function (req, res) {
- res.writeHead(200, {'Content-Type':'text/html'});
- res.end('Welcome to cypher Website!');
- }).listen(PORT);
+//  var http = require('http');
+//  http.createServer(function (req, res) {
+//  res.writeHead(200, {'Content-Type':'text/html'});
+//  res.end('Welcome to cypher Website!');
+//  }).listen(PORT);
 
 
 
