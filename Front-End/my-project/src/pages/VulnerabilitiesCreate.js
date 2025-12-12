@@ -1,108 +1,189 @@
-import React from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import axios from 'axios';
 import '../assets/style.css';
 
 function VulnerabilitiesCreate() {
   const navigate = useNavigate();
 
-  return (
-    <div>
-      <div className="app-container">
+  // State matches the 'vulnerability_report' table columns
+  const [formData, setFormData] = useState({
+    program_id: '',      // Required FK
+    researcher_id: '',   // Required FK
+    title: '',
+    description: '',
+    steps_to_reproduce: '',
+    severity: 'medium',
+    cvss_score: '',
+    impact: '',
+    cve_id: '',
+    status: 'submitted', // Default status
+    exploit_code: ''
+  });
 
-        {/* Sidebar */}
-        <aside className="sidebar">
-          <div className="sidebar-header">
-            <svg xmlns="http://www.w3.org/2000/svg" width={24} height={24} fill="none" stroke="currentColor" strokeWidth={2}>
-              <path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2Z" />
-              <path d="M12 16a4 4 0 1 1 4-4" />
-              <path d="M12 12V8" />
-            </svg>
-            Cypher Bug Bounty System
+  const handleChange = (e) => {
+    setFormData({ ...formData, [e.target.name]: e.target.value });
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    try {
+      // NOTE: Using '/api/Report' to match your working backend route
+      await axios.post('http://localhost:3000/api/Report', formData);
+      navigate('/vulnerabilities'); // Go back to list on success
+    } catch (err) {
+      console.error("Failed to submit report:", err);
+      alert("Could not submit report. Ensure Program ID and Researcher ID are valid.");
+    }
+  };
+
+  return (
+    // Uses Layout, so we only render the content
+    <div className="content-wrapper">
+      <div className="page-header">
+        <div className="header-text">
+          <h1>Submit Vulnerability Report</h1>
+        </div>
+      </div>
+
+      <div className="form-container">
+        <form className="card form-container" onSubmit={handleSubmit}>
+          
+          {/* --- IDs Section (Required) --- */}
+          <div className="form-row">
+            <div className="form-group" style={{flex: 1}}>
+              <label className="form-label">Program ID</label>
+              <input 
+                type="number" 
+                name="program_id" 
+                className="form-control" 
+                value={formData.program_id} 
+                onChange={handleChange} 
+                required 
+              />
+            </div>
+            <div className="form-group" style={{flex: 1}}>
+              <label className="form-label">Researcher ID</label>
+              <input 
+                type="number" 
+                name="researcher_id" 
+                className="form-control" 
+                value={formData.researcher_id} 
+                onChange={handleChange} 
+                required 
+              />
+            </div>
           </div>
 
-          <nav className="sidebar-nav">
-            <li className="sidebar-nav-item" style={{padding:'10px 20px',fontSize:'.8rem',color:'#adb5bd'}}>Management</li>
+          <label className="form-label">Title</label>
+          <input 
+            type="text" 
+            name="title" 
+            className="form-input" 
+            value={formData.title} 
+            onChange={handleChange} 
+            required 
+          />
 
-            <li className="sidebar-nav-item"><Link to="/">Dashboard</Link></li>
-            <li className="sidebar-nav-item"><Link to="/users">Users</Link></li>
-            <li className="sidebar-nav-item"><Link to="/organizations">Organizations</Link></li>
-            <li className="sidebar-nav-item"><Link to="/contacts">Org Contacts</Link></li>
-            <li className="sidebar-nav-item"><Link to="/social-media">Org Social Media</Link></li>
-            <li className="sidebar-nav-item"><Link to="/programs">Programs</Link></li>
-            <li className="sidebar-nav-item active"><Link to="/vulnerabilities">Vulnerabilities</Link></li>
-            <li className="sidebar-nav-item"><Link to="/triage">Triage</Link></li>
-            <li className="sidebar-nav-item"><Link to="/bounties">Bounties</Link></li>
-            <li className="sidebar-nav-item"><Link to="/payments">Payments</Link></li>
-            <li className="sidebar-nav-item"><Link to="/search">Search</Link></li>
-          </nav>
-        </aside>
+          <label className="form-label">Description</label>
+          <textarea 
+            name="description" 
+            className="form-textarea" 
+            value={formData.description} 
+            onChange={handleChange} 
+            required 
+          />
 
-        {/* Main Content */}
-        <main className="main-content">
-          <header className="top-bar">
-            <div className="top-bar-title">
-              <i className="fas fa-columns" />
-              <h2>Cypher Bug Bounty System</h2>
-            </div>
-          </header>
+          <label className="form-label">Steps to Reproduce</label>
+          <textarea 
+            name="steps_to_reproduce" 
+            className="form-textarea" 
+            value={formData.steps_to_reproduce} 
+            onChange={handleChange} 
+            required 
+          />
 
-          <div className="page-content">
-            <form className="card form-container">
-              <h1>Vulnerability Details</h1>
-
-              <label htmlFor="title">Title</label>
-              <input type="text" className="form-input" id="title" required />
-
-              <label htmlFor="description">Description</label>
-              <textarea className="form-textarea" id="description" required />
-
-              <label htmlFor="steps">Steps to Reproduce</label>
-              <textarea className="form-textarea" id="steps" required />
-
-              <label htmlFor="severity">Severity</label>
-              <select className="form-select" id="severity" required>
-                <option value="">Select severity</option>
+          <div className="form-row">
+            <div className="form-group half-width">
+              <label className="form-label">Severity</label>
+              <select 
+                name="severity" 
+                className="form-select" 
+                value={formData.severity} 
+                onChange={handleChange} 
+                required
+              >
                 <option value="low">Low</option>
                 <option value="medium">Medium</option>
                 <option value="high">High</option>
                 <option value="critical">Critical</option>
               </select>
+            </div>
 
-              <label htmlFor="cvss">CVSS Score</label>
-              <input type="text" className="form-input" id="cvss" />
-
-              <label htmlFor="impact">Impact</label>
-              <textarea className="form-textarea" id="impact" />
-
-              <label htmlFor="cve">CVE ID</label>
-              <input type="text" className="form-input" id="cve" placeholder="CVE-2024-XXXXX" />
-
-              <label htmlFor="status">Status</label>
-              <select className="form-select" id="status" required>
-                <option value="pending">Pending</option>
-                <option value="in-progress">In Progress</option>
-                <option value="resolved">Resolved</option>
-              </select>
-
-              <label htmlFor="poc">Proof of Concept / Exploit Code</label>
-              <textarea className="form-textarea" id="poc" />
-
-              <div className="form-actions">
-                <button type="submit" className="btn btn-primary">Submit Report</button>
-
-                {/* Cancel Button → React Router */}
-                <button 
-                  type="button" 
-                  className="btn btn-secondary"
-                  onClick={() => navigate('/vulnerabilities')}
-                >
-                  Cancel
-                </button>
-              </div>
-            </form>
+            <div className="form-group half-width">
+              <label className="form-label">CVSS Score</label>
+              <input 
+                type="number" 
+                step="0.1" 
+                name="cvss_score" 
+                className="form-input" 
+                value={formData.cvss_score} 
+                onChange={handleChange} 
+              />
+            </div>
           </div>
-        </main>
 
+          <label className="form-label">Impact</label>
+          <textarea 
+            name="impact" 
+            className="form-textarea" 
+            value={formData.impact} 
+            onChange={handleChange} 
+          />
+
+          <label className="form-label">CVE ID</label>
+          <input 
+            type="text" 
+            name="cve_id" 
+            className="form-input" 
+            placeholder="CVE-2024-XXXXX" 
+            value={formData.cve_id} 
+            onChange={handleChange} 
+          />
+
+          <label className="form-label">Status</label>
+          <select 
+            name="status" 
+            className="form-select" 
+            value={formData.status} 
+            onChange={handleChange}
+          >
+            <option value="submitted">Submitted</option>
+            <option value="pending">Pending</option>
+            <option value="in_progress">In Progress</option>
+            <option value="resolved">Resolved</option>
+          </select>
+
+          <label className="form-label">Proof of Concept / Exploit Code</label>
+          <textarea 
+            name="exploit_code" 
+            className="form-textarea" 
+            value={formData.exploit_code} 
+            onChange={handleChange} 
+          />
+
+          <div className="form-actions">
+            <button type="submit" className="btn btn-primary">Submit Report</button>
+
+            <button 
+              type="button" 
+              className="btn btn-secondary"
+              onClick={() => navigate('/vulnerabilities')}
+            >
+              Cancel
+            </button>
+          </div>
+        </form>
       </div>
     </div>
   );

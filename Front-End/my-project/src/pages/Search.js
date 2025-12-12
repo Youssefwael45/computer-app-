@@ -1,150 +1,240 @@
-import React from 'react';
-import { Link } from 'react-router-dom';
+import React, { useState } from 'react';
+import axios from 'axios';
 import '../assets/style.css';
 
 function Search() {
+  // State for search parameters
+  const [searchParams, setSearchParams] = useState({
+    table: 'user', // Default table
+    keyword: '',
+    keyvalue: '',
+    sort: 'desc'
+  });
+
+  // State for search results
+  const [results, setResults] = useState([]);
+  const [hasSearched, setHasSearched] = useState(false);
+
+  // Handle input changes
+  const handleChange = (e) => {
+    setSearchParams({ ...searchParams, [e.target.name]: e.target.value });
+  };
+
+  // Handle Search Submit
+  const handleSearch = async (e) => {
+    e.preventDefault();
+    try {
+      // Construct the query string
+      const { table, keyword, keyvalue, sort } = searchParams;
+      const url = `http://localhost:3000/api/search?table=${table}&keyword=${keyword}&keyvalue=${keyvalue}&sort=${sort}`;
+      
+      const response = await axios.get(url);
+      setResults(response.data);
+      setHasSearched(true);
+    } catch (err) {
+      console.error("Search failed:", err);
+      alert("Search failed. Check your parameters.");
+      setResults([]);
+    }
+  };
+
+  // Helper to render table headers dynamically based on the selected table
+  const renderTableHeaders = () => {
+    switch (searchParams.table) {
+      case 'user':
+        return (
+          <tr>
+            <th>ID</th>
+            <th>Email</th>
+            <th>Type</th>
+            <th>Status</th>
+          </tr>
+        );
+      case 'program':
+        return (
+          <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Status</th>
+            <th>Visibility</th>
+          </tr>
+        );
+      case 'vulnerability_report':
+        return (
+          <tr>
+            <th>ID</th>
+            <th>Title</th>
+            <th>Severity</th>
+            <th>Status</th>
+          </tr>
+        );
+      default:
+        // Generic fallback
+        return (
+          <tr>
+            <th>ID</th>
+            <th>Result Data</th>
+          </tr>
+        );
+    }
+  };
+
+  // Helper to render table rows dynamically
+  const renderTableRows = () => {
+    if (results.length === 0) {
+      return (
+        <tr>
+          <td colSpan="4" style={{textAlign: 'center', padding: '15px'}}>
+            No results found.
+          </td>
+        </tr>
+      );
+    }
+
+    return results.map((item, index) => {
+      // Use 'index' as key if ID is missing (fallback)
+      const key = item.id || item.user_id || item.program_id || item.report_id || index;
+
+      switch (searchParams.table) {
+        case 'user':
+          return (
+            <tr key={key}>
+              <td>{item.user_id}</td>
+              <td>{item.email}</td>
+              <td>{item.user_type}</td>
+              <td>{item.account_status}</td>
+            </tr>
+          );
+        case 'program':
+          return (
+            <tr key={key}>
+              <td>{item.program_id}</td>
+              <td>{item.program_name}</td>
+              <td>{item.status}</td>
+              <td>{item.visibility}</td>
+            </tr>
+          );
+        case 'vulnerability_report':
+          return (
+            <tr key={key}>
+              <td>{item.report_id}</td>
+              <td>{item.title}</td>
+              <td>{item.severity}</td>
+              <td>{item.status}</td>
+            </tr>
+          );
+        default:
+          return (
+            <tr key={key}>
+              <td>{key}</td>
+              <td>{JSON.stringify(item)}</td>
+            </tr>
+          );
+      }
+    });
+  };
+
   return (
-    <div>
-      <div className="app-container">
+    // Uses Layout via App.js
+    <div className="content-wrapper">
 
-        {/* Sidebar */}
-        <aside className="sidebar">
-          <div className="sidebar-header">
-            <svg xmlns="http://www.w3.org/2000/svg" width={24} height={24} fill="none" stroke="currentColor" strokeWidth={2}>
-              <path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2Zm0 14a4 4 0 1 1 4-4A4 4 0 0 1 12 16Z" />
-              <path d="M12 12v-4" />
-            </svg>
-            Cypher Bug Bounty System
-          </div>
-
-          <nav className="sidebar-nav">
-            <li className="sidebar-nav-item" style={{padding:'10px 20px', fontSize:'.8rem', color:'#adb5bd'}}>
-              Management
-            </li>
-
-            <li className="sidebar-nav-item"><Link to="/">Dashboard</Link></li>
-            <li className="sidebar-nav-item"><Link to="/users">Users</Link></li>
-            <li className="sidebar-nav-item"><Link to="/organizations">Organizations</Link></li>
-            <li className="sidebar-nav-item"><Link to="/contacts">Org Contacts</Link></li>
-            <li className="sidebar-nav-item"><Link to="/social-media">Org Social Media</Link></li>
-            <li className="sidebar-nav-item"><Link to="/programs">Programs</Link></li>
-            <li className="sidebar-nav-item"><Link to="/vulnerabilities">Vulnerabilities</Link></li>
-            <li className="sidebar-nav-item"><Link to="/triage">Triage</Link></li>
-            <li className="sidebar-nav-item"><Link to="/bounties">Bounties</Link></li>
-            <li className="sidebar-nav-item"><Link to="/payments">Payments</Link></li>
-
-            <li className="sidebar-nav-item active">
-              <Link to="/search">Search</Link>
-            </li>
-          </nav>
-        </aside>
-
-        {/* Main Content */}
-        <main className="main-content">
-
-          <header className="top-bar">
-            <div className="top-bar-title">
-              <i className="fas fa-columns" />
-              <h2>Cypher Bug Bounty System</h2>
-            </div>
-          </header>
-
-          <div className="content-wrapper">
-
-            <div className="page-header">
-              <div className="header-text">
-                <h1>Search</h1>
-                <p>Search across all entities in the system</p>
-              </div>
-            </div>
-
-            {/* Search Form */}
-            <div className="form-container" style={{maxWidth:'100%'}}>
-              <div className="form-card">
-                <h3 className="form-section-title">Search Parameters</h3>
-
-                <form>
-                  <div className="form-row">
-                    <div className="form-group half-width">
-                      <label className="form-label">Table</label>
-                      <select className="form-control form-select">
-                        <option>Users</option>
-                        <option>Organizations</option>
-                        <option>Vulnerabilities</option>
-                        <option>Bounties</option>
-                      </select>
-                    </div>
-
-                    <div className="form-group half-width">
-                      <label className="form-label">Keyword</label>
-                      <input type="text" className="form-control" placeholder="e.g., email, name, title" />
-                    </div>
-                  </div>
-
-                  <div className="form-row">
-                    <div className="form-group half-width">
-                      <label className="form-label">Value</label>
-                      <input type="text" className="form-control" placeholder="Search term" />
-                    </div>
-
-                    <div className="form-group half-width">
-                      <label className="form-label">Sort By</label>
-                      <select className="form-control form-select">
-                        <option>Created Date</option>
-                        <option>Name</option>
-                        <option>ID</option>
-                      </select>
-                    </div>
-                  </div>
-
-                  <div style={{ marginTop: 20 }}>
-                    <button type="submit" className="btn-primary-form" style={{width:'100%', display:'flex', justifyContent:'center'}}>
-                      <i className="fas fa-magnifying-glass" style={{marginRight:8}} /> Search
-                    </button>
-                  </div>
-
-                </form>
-              </div>
-            </div>
-
-            {/* Results */}
-            <div className="form-container" style={{maxWidth:'100%', marginTop:24}}>
-              <div className="form-card">
-                <h3 className="form-section-title">Search Results (2 results)</h3>
-
-                <div className="table-container" style={{border:'none', boxShadow:'none'}}>
-                  <table className="data-table">
-                    <thead style={{backgroundColor:'#f9fafb'}}>
-                      <tr>
-                        <th>ID</th>
-                        <th>Name</th>
-                        <th>Created</th>
-                      </tr>
-                    </thead>
-
-                    <tbody>
-                      <tr>
-                        <td className="text-muted">1</td>
-                        <td className="text-muted">Sample Result 1</td>
-                        <td className="text-muted">2024-01-15</td>
-                      </tr>
-
-                      <tr>
-                        <td className="text-muted">2</td>
-                        <td className="text-muted">Sample Result 2</td>
-                        <td className="text-muted">2024-01-20</td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
-
-              </div>
-            </div>
-
-          </div>
-        </main>
-
+      <div className="page-header">
+        <div className="header-text">
+          <h1>Search</h1>
+          <p>Search across all entities in the system</p>
+        </div>
       </div>
+
+      {/* Search Form */}
+      <div className="form-container" style={{maxWidth:'100%'}}>
+        <div className="form-card">
+          <h3 className="form-section-title">Search Parameters</h3>
+
+          <form onSubmit={handleSearch}>
+            <div className="form-row">
+              <div className="form-group half-width">
+                <label className="form-label">Table</label>
+                <select name="table" className="form-control form-select" value={searchParams.table} onChange={handleChange}>
+                  <option value="user">Users</option>
+                  <option value="program">Programs</option>
+                  <option value="vulnerability_report">Vulnerability Reports</option>
+                  <option value="organization">Organizations</option>
+                  <option value="bounty">Bounties</option>
+                </select>
+              </div>
+
+              <div className="form-group half-width">
+                <label className="form-label">Column (Keyword)</label>
+                <input 
+                  type="text" 
+                  name="keyword" 
+                  className="form-control" 
+                  placeholder="e.g. email, user_type, program_name" 
+                  value={searchParams.keyword} 
+                  onChange={handleChange}
+                  required
+                />
+              </div>
+            </div>
+
+            <div className="form-row">
+              <div className="form-group half-width">
+                <label className="form-label">Value</label>
+                <input 
+                  type="text" 
+                  name="keyvalue" 
+                  className="form-control" 
+                  placeholder="Search term" 
+                  value={searchParams.keyvalue} 
+                  onChange={handleChange}
+                  required
+                />
+              </div>
+
+              <div className="form-group half-width">
+                <label className="form-label">Sort By</label>
+                <select name="sort" className="form-control form-select" value={searchParams.sort} onChange={handleChange}>
+                  <option value="asc">Ascending (Oldest First)</option>
+                  <option value="desc">Descending (Newest First)</option>
+                </select>
+              </div>
+            </div>
+
+            <div style={{ marginTop: 20 }}>
+              <button type="submit" className="btn-primary-form" style={{width:'100%', display:'flex', justifyContent:'center'}}>
+                <svg xmlns="http://www.w3.org/2000/svg" width={16} height={16} fill="none" stroke="currentColor" strokeWidth={2} style={{marginRight:8}}>
+                   <circle cx={11} cy={11} r={8} />
+                   <path d="M21 21l-4.35-4.35" />
+                </svg>
+                Search
+              </button>
+            </div>
+
+          </form>
+        </div>
+      </div>
+
+      {/* Results */}
+      {hasSearched && (
+        <div className="form-container" style={{maxWidth:'100%', marginTop:24}}>
+          <div className="form-card">
+            <h3 className="form-section-title">Search Results ({results.length} results)</h3>
+
+            <div className="table-container" style={{border:'none', boxShadow:'none'}}>
+              <table className="data-table">
+                <thead style={{backgroundColor:'#f9fafb'}}>
+                  {renderTableHeaders()}
+                </thead>
+                <tbody>
+                  {renderTableRows()}
+                </tbody>
+              </table>
+            </div>
+
+          </div>
+        </div>
+      )}
+
     </div>
   );
 }

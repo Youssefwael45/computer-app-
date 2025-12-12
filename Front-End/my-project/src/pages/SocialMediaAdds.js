@@ -1,112 +1,106 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import axios from 'axios';
 import '../assets/style.css';
 
-function SocialMediaAdd() {
+function SocialMediaAdds() {
   const navigate = useNavigate();
 
-  const handleSubmit = (e) => {
+  // State matches 'organization_social_media' table columns
+  const [formData, setFormData] = useState({
+    organization_id: '', // Required Foreign Key
+    platform_name: 'Twitter', // Default selection
+    url: ''
+  });
+
+  const handleChange = (e) => {
+    setFormData({ ...formData, [e.target.name]: e.target.value });
+  };
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    navigate('/social-media'); // redirect after submit
+    try {
+      await axios.post('http://localhost:3000/api/orgSocialMedia', formData);
+      navigate('/social-media'); // Go back to list on success
+    } catch (err) {
+      console.error("Failed to create social media link:", err);
+      alert("Could not create record. Ensure Organization ID exists.");
+    }
   };
 
   return (
-    <div>
-      <div className="app-container">
-
-        {/* Sidebar */}
-        <aside className="sidebar">
-          <div className="sidebar-header">
-            <svg xmlns="http://www.w3.org/2000/svg" width={24} height={24} fill="none" stroke="currentColor" strokeWidth={2}>
-              <path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2Zm0 14a4 4 0 1 1 4-4A4 4 0 0 1 12 16Z" />
-              <path d="M12 12v-4" />
-            </svg>
-            Cypher Bug Bounty System
-          </div>
-
-          <nav className="sidebar-nav">
-            <li className="sidebar-nav-item" style={{padding:'10px 20px', fontSize:'0.8rem', color:'#adb5bd'}}>Management</li>
-
-            <li className="sidebar-nav-item"><Link to="/">Dashboard</Link></li>
-            <li className="sidebar-nav-item"><Link to="/users">Users</Link></li>
-            <li className="sidebar-nav-item"><Link to="/organizations">Organizations</Link></li>
-            <li className="sidebar-nav-item"><Link to="/contacts">Org Contacts</Link></li>
-
-            <li className="sidebar-nav-item active">
-              <Link to="/social-media">Org Social Media</Link>
-            </li>
-
-            <li className="sidebar-nav-item"><Link to="/programs">Programs</Link></li>
-            <li className="sidebar-nav-item"><Link to="/vulnerabilities">Vulnerabilities</Link></li>
-            <li className="sidebar-nav-item"><Link to="/triage">Triage</Link></li>
-            <li className="sidebar-nav-item"><Link to="/bounties">Bounties</Link></li>
-            <li className="sidebar-nav-item"><Link to="/payments">Payments</Link></li>
-            <li className="sidebar-nav-item"><Link to="/search">Search</Link></li>
-          </nav>
-        </aside>
-
-        {/* Main */}
-        <main className="main-content">
-          <header className="top-bar">
-            <div className="top-bar-title">
-              <i className="fas fa-columns" />
-              <h2>Cypher Bug Bounty System</h2>
-            </div>
-          </header>
-
-          <div className="content-wrapper">
-            <div className="page-header">
-              <div className="header-text">
-                <h1>Add Social Media</h1>
-              </div>
-            </div>
-
-            <div className="form-container">
-              <div className="form-card">
-                <h3 className="form-section-title">Social Media Information</h3>
-
-                {/* FIXED FORM */}
-                <form onSubmit={handleSubmit}>
-                  <div className="form-group">
-                    <label htmlFor="orgId" className="form-label">Organization ID</label>
-                    <input type="text" id="orgId" className="form-control" />
-                  </div>
-
-                  <div className="form-group">
-                    <label htmlFor="platform" className="form-label">Platform</label>
-                    <select id="platform" className="form-control form-select">
-                      <option>Twitter</option>
-                      <option>LinkedIn</option>
-                      <option>Facebook</option>
-                      <option>Instagram</option>
-                      <option>GitHub</option>
-                    </select>
-                  </div>
-
-                  <div className="form-group">
-                    <label htmlFor="url" className="form-label">URL</label>
-                    <input type="text" id="url" className="form-control" placeholder="https://" />
-                  </div>
-
-                  <div className="form-actions">
-                    <button type="submit" className="btn-primary-form">
-                      Add Social Media
-                    </button>
-
-                    <Link to="/social-media" className="btn-secondary-form">
-                      Cancel
-                    </Link>
-                  </div>
-                </form>
-              </div>
-            </div>
-
-          </div>
-        </main>
-
+    // Uses Layout, so we only render the content
+    <div className="content-wrapper">
+      <div className="page-header">
+        <div className="header-text">
+          <h1>Add Social Media</h1>
+        </div>
       </div>
+
+      <div className="form-container">
+        <div className="form-card">
+          <h3 className="form-section-title">Social Media Information</h3>
+
+          <form onSubmit={handleSubmit}>
+            
+            <div className="form-group">
+              <label className="form-label">Organization ID</label>
+              <input 
+                type="number" 
+                name="organization_id" 
+                className="form-control"
+                placeholder="Enter Organization ID"
+                value={formData.organization_id} 
+                onChange={handleChange} 
+                required 
+              />
+            </div>
+
+            <div className="form-group">
+              <label className="form-label">Platform</label>
+              <select 
+                name="platform_name" 
+                className="form-control form-select" 
+                value={formData.platform_name} 
+                onChange={handleChange}
+              >
+                <option value="Twitter">Twitter</option>
+                <option value="LinkedIn">LinkedIn</option>
+                <option value="Facebook">Facebook</option>
+                <option value="Instagram">Instagram</option>
+                <option value="GitHub">GitHub</option>
+                <option value="Website">Website</option>
+              </select>
+            </div>
+
+            <div className="form-group">
+              <label className="form-label">URL</label>
+              <input 
+                type="text" 
+                name="url" 
+                className="form-control" 
+                placeholder="https://" 
+                value={formData.url} 
+                onChange={handleChange} 
+                required 
+              />
+            </div>
+
+            <div className="form-actions">
+              <button type="submit" className="btn-primary-form">
+                Add Social Media
+              </button>
+
+              <Link to="/social-media" className="btn-secondary-form">
+                Cancel
+              </Link>
+            </div>
+          </form>
+        </div>
+      </div>
+
     </div>
   );
 }
 
-export default SocialMediaAdd;
+export default SocialMediaAdds;

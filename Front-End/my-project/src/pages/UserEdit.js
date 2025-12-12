@@ -1,139 +1,151 @@
-import React from 'react';
-import { Link } from 'react-router-dom';
+import React, { useState, useEffect } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import axios from 'axios';
 import '../assets/style.css';
 
 function UserEdit() {
+  const navigate = useNavigate();
+  const { id } = useParams(); // Get user ID from URL
+
+  // State matches the 'user' table columns
+  const [formData, setFormData] = useState({
+    email: '',
+    user_type: '',
+    account_status: '',
+    email_verified: 0,
+    two_factor_enabled: 0
+  });
+
+  // 1. Fetch existing user data
+  useEffect(() => {
+    axios.get(`http://localhost:3000/api/user?id=${id}`)
+      .then(response => {
+        // Backend returns an array, take the first item
+        if (response.data && response.data.length > 0) {
+          setFormData(response.data[0]);
+        }
+      })
+      .catch(err => {
+        console.error("Failed to fetch user data:", err);
+      });
+  }, [id]);
+
+  // 2. Handle Text/Select Changes
+  const handleChange = (e) => {
+    setFormData({ ...formData, [e.target.name]: e.target.value });
+  };
+
+  // 3. Handle Switch/Checkbox Changes
+  const handleCheckboxChange = (e) => {
+    setFormData({ ...formData, [e.target.name]: e.target.checked ? 1 : 0 });
+  };
+
+  // 4. Submit Update
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    try {
+      await axios.put(`http://localhost:3000/api/user?id=${id}`, formData);
+      navigate('/users'); // Go back to list on success
+    } catch (err) {
+      console.error("Failed to update user:", err);
+      alert("Could not update the user.");
+    }
+  };
+
   return (
-    <div>
-      <div className="app-container">
+    // Uses Layout, so we only render the page content
+    <div className="content-wrapper">
+      
+      <div className="page-header">
+        <div>
+          <h1>Edit User (ID: {id})</h1>
+          <p>Modify the details of this user</p>
+        </div>
 
-        {/* Sidebar */}
-        <aside className="sidebar">
-          <div className="sidebar-header">
-            <svg xmlns="http://www.w3.org/2000/svg" width={24} height={24} fill="none" stroke="currentColor" strokeWidth={2}>
-              <path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2Zm0 14a4 4 0 1 1 4-4A4 4 0 0 1 12 16Z" />
-              <path d="M12 12v-4" />
-            </svg>
-            Cypher Bug Bounty System
-          </div>
-
-          <nav className="sidebar-nav">
-
-            <li className="sidebar-nav-item" style={{ padding: '10px 20px', fontSize: '.8rem', color: '#adb5bd' }}>
-              Management
-            </li>
-
-            <li className="sidebar-nav-item"><Link to="/">Dashboard</Link></li>
-
-            <li className="sidebar-nav-item active"><Link to="/users">Users</Link></li>
-
-            <li className="sidebar-nav-item"><Link to="/organizations">Organizations</Link></li>
-
-            <li className="sidebar-nav-item"><Link to="/contacts">Org Contacts</Link></li>
-
-            <li className="sidebar-nav-item"><Link to="/social-media">Org Social Media</Link></li>
-
-            <li className="sidebar-nav-item"><Link to="/programs">Programs</Link></li>
-
-            <li className="sidebar-nav-item"><Link to="/vulnerabilities">Vulnerabilities</Link></li>
-
-            <li className="sidebar-nav-item"><Link to="/triage">Triage</Link></li>
-
-            <li className="sidebar-nav-item"><Link to="/bounties">Bounties</Link></li>
-
-            <li className="sidebar-nav-item"><Link to="/payments">Payments</Link></li>
-
-            <li className="sidebar-nav-item"><Link to="/search">Search</Link></li>
-
-          </nav>
-        </aside>
-
-        {/* Main content */}
-        <main className="main-content">
-
-          <header className="top-bar">
-            <div className="top-bar-title">
-              <i className="fas fa-columns" />
-              <h2>Cypher Bug Bounty System</h2>
-            </div>
-          </header>
-
-          <div className="page-content">
-
-            <div className="page-header">
-              <div>
-                <h1>Edit User</h1>
-                <p>Modify the details of this user</p>
-              </div>
-
-              <Link to="/users" className="btn btn-secondary">
-                Back to List
-              </Link>
-            </div>
-
-            <div className="card">
-              <form className="form-grid-full">
-
-                <div className="form-group full-width">
-                  <h2 className="card-header">User Details</h2>
-                </div>
-
-                <div className="form-group">
-                  <label>First Name</label>
-                  <input type="text" defaultValue="John" />
-                </div>
-
-                <div className="form-group">
-                  <label>Last Name</label>
-                  <input type="text" defaultValue="Doe" />
-                </div>
-
-                <div className="form-group">
-                  <label>Email Address</label>
-                  <input type="email" defaultValue="john@example.com" />
-                </div>
-
-                <div className="form-group">
-                  <label>Role</label>
-                  <select defaultValue="Researcher">
-                    <option>Researcher</option>
-                    <option>Triage</option>
-                    <option>Admin</option>
-                  </select>
-                </div>
-
-                <div className="form-group full-width">
-                  <h2 className="card-header">Security Settings</h2>
-                </div>
-
-                <div className="form-group" style={{ display: 'flex', alignItems: 'center', gap: 15 }}>
-                  <label>Email Verified</label>
-                  <label className="switch">
-                    <input type="checkbox" defaultChecked />
-                    <span className="slider" />
-                  </label>
-                </div>
-
-                <div className="form-group" style={{ display: 'flex', alignItems: 'center', gap: 15 }}>
-                  <label>Two-Factor Authentication (2FA)</label>
-                  <label className="switch">
-                    <input type="checkbox" />
-                    <span className="slider" />
-                  </label>
-                </div>
-
-                <div className="form-actions full-width">
-                  <button className="btn btn-primary">Update User</button>
-                </div>
-
-              </form>
-            </div>
-
-          </div>
-
-        </main>
-
+        <Link to="/users" className="btn btn-secondary">
+          Back to List
+        </Link>
       </div>
+
+      <div className="card">
+        <form className="form-grid-full" onSubmit={handleSubmit}>
+
+          <div className="form-group full-width">
+            <h2 className="card-header">User Details</h2>
+          </div>
+
+          {/* Email */}
+          <div className="form-group">
+            <label>Email Address</label>
+            <input 
+              type="email" 
+              name="email" 
+              value={formData.email} 
+              onChange={handleChange} 
+              required 
+            />
+          </div>
+
+          {/* Role */}
+          <div className="form-group">
+            <label>Role</label>
+            <select name="user_type" value={formData.user_type} onChange={handleChange} required>
+              <option value="RESEARCHER">Researcher</option>
+              <option value="ORGANIZATION_MEMBER">Organization Member</option>
+              <option value="STAFF">Staff</option>
+            </select>
+          </div>
+
+          {/* Account Status */}
+          <div className="form-group">
+            <label>Account Status</label>
+            <select name="account_status" value={formData.account_status} onChange={handleChange} required>
+              <option value="active">Active</option>
+              <option value="suspended">Suspended</option>
+              <option value="banned">Banned</option>
+              <option value="pending_verification">Pending Verification</option>
+            </select>
+          </div>
+
+          <div className="form-group full-width">
+            <h2 className="card-header">Security Settings</h2>
+          </div>
+
+          {/* Email Verified Switch */}
+          <div className="form-group" style={{ display: 'flex', alignItems: 'center', gap: 15 }}>
+            <label>Email Verified</label>
+            <label className="switch">
+              <input 
+                type="checkbox" 
+                name="email_verified"
+                checked={formData.email_verified === 1} 
+                onChange={handleCheckboxChange} 
+              />
+              <span className="slider" />
+            </label>
+          </div>
+
+          {/* 2FA Switch */}
+          <div className="form-group" style={{ display: 'flex', alignItems: 'center', gap: 15 }}>
+            <label>Two-Factor Authentication (2FA)</label>
+            <label className="switch">
+              <input 
+                type="checkbox" 
+                name="two_factor_enabled"
+                checked={formData.two_factor_enabled === 1} 
+                onChange={handleCheckboxChange} 
+              />
+              <span className="slider" />
+            </label>
+          </div>
+
+          <div className="form-actions full-width">
+            <button type="submit" className="btn btn-primary">Update User</button>
+          </div>
+
+        </form>
+      </div>
+
     </div>
   );
 }

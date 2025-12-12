@@ -1,129 +1,178 @@
-import React from 'react';
-import { Link } from 'react-router-dom';
+import React, { useState, useEffect } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import axios from 'axios';
 import '../assets/style.css';
 
 function TriageEdit() {
+  const navigate = useNavigate();
+  const { id } = useParams(); // Get triage_id from URL
+
+  // State matches 'triage' table columns
+  const [formData, setFormData] = useState({
+    report_id: '',
+    reviewer_id: '',
+    status: '',
+    severity_assessed: '',
+    cvss_score_assessed: '',
+    summary: '',
+    recommendation: ''
+  });
+
+  // 1. Fetch existing triage data
+  useEffect(() => {
+    axios.get(`http://localhost:3000/api/triage?id=${id}`)
+      .then(response => {
+        // Backend returns an array, take the first item
+        if (response.data && response.data.length > 0) {
+          setFormData(response.data[0]);
+        }
+      })
+      .catch(err => {
+        console.error("Failed to fetch triage data:", err);
+      });
+  }, [id]);
+
+  // 2. Handle changes
+  const handleChange = (e) => {
+    setFormData({ ...formData, [e.target.name]: e.target.value });
+  };
+
+  // 3. Submit Update
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    try {
+      await axios.put(`http://localhost:3000/api/triage?id=${id}`, formData);
+      navigate('/triage'); // Go back to list
+    } catch (err) {
+      console.error("Failed to update triage record:", err);
+      alert("Could not update the triage record.");
+    }
+  };
+
   return (
-    <div>
-      <div className="app-container">
+    // Uses Layout, so we only render the page content
+    <div className="content-wrapper">
+      
+      <div className="page-header">
+        <div className="header-text">
+          <h1>Edit Triage (ID: {id})</h1>
+        </div>
+      </div>
 
-        {/* Sidebar */}
-        <aside className="sidebar">
-          <div className="sidebar-header">
-            <svg xmlns="http://www.w3.org/2000/svg" width={24} height={24} fill="none" stroke="currentColor" strokeWidth={2}>
-              <path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2Zm0 14a4 4 0 1 1 4-4A4 4 0 0 1 12 16Z" />
-              <path d="M12 12v-4" />
-            </svg>
-            Cypher Bug Bounty System
-          </div>
+      <div className="form-container">
+        <div className="form-card">
+          <h3 className="form-section-title">Triage Assessment</h3>
 
-          <nav className="sidebar-nav">
-            <li className="sidebar-nav-item" style={{ padding: '10px 20px', color: '#adb5bd', fontSize: '0.8rem' }}>
-              Management
-            </li>
+          <form onSubmit={handleSubmit}>
 
-            <li className="sidebar-nav-item"><Link to="/">Dashboard</Link></li>
-            <li className="sidebar-nav-item active"><Link to="/users">Users</Link></li>
-            <li className="sidebar-nav-item"><Link to="/organizations">Organizations</Link></li>
-            <li className="sidebar-nav-item"><Link to="/contacts">Org Contacts</Link></li>
-            <li className="sidebar-nav-item"><Link to="/social-media">Org Social Media</Link></li>
-            <li className="sidebar-nav-item"><Link to="/programs">Programs</Link></li>
-            <li className="sidebar-nav-item"><Link to="/vulnerabilities">Vulnerabilities</Link></li>
-            <li className="sidebar-nav-item"><Link to="/triage">Triage</Link></li>
-            <li className="sidebar-nav-item"><Link to="/bounties">Bounties</Link></li>
-            <li className="sidebar-nav-item"><Link to="/payments">Payments</Link></li>
-            <li className="sidebar-nav-item"><Link to="/search">Search</Link></li>
-          </nav>
-        </aside>
-
-        {/* Main Content */}
-        <main className="main-content">
-          <header className="top-bar">
-            <div className="top-bar-title">
-              <i className="fas fa-columns" />
-              <h2>Cypher Bug Bounty System</h2>
+            {/* Read-Only Context */}
+            <div className="form-row">
+              <div className="form-group" style={{flex: 1}}>
+                <label className="form-label">Report ID</label>
+                <input 
+                  type="number" 
+                  name="report_id" 
+                  className="form-control" 
+                  value={formData.report_id} 
+                  onChange={handleChange}
+                  // Often report ID shouldn't change during edit, but keeping enabled if needed
+                  required 
+                />
+              </div>
+              <div className="form-group" style={{flex: 1}}>
+                <label className="form-label">Reviewer ID</label>
+                <input 
+                  type="number" 
+                  name="reviewer_id" 
+                  className="form-control" 
+                  value={formData.reviewer_id} 
+                  onChange={handleChange} 
+                  required 
+                />
+              </div>
             </div>
-          </header>
 
-          <div className="page-content">
+            <div className="form-group">
+              <label className="form-label">Status</label>
+              <select 
+                name="status" 
+                className="form-control form-select" 
+                value={formData.status} 
+                onChange={handleChange}
+              >
+                <option value="pending">Pending</option>
+                <option value="in_review">In Review</option>
+                <option value="approved">Approved</option>
+                <option value="rejected">Rejected</option>
+                <option value="duplicate">Duplicate</option>
+                <option value="needs_info">Needs Info</option>
+              </select>
+            </div>
 
-            {/* Page Header */}
-            <div className="page-header">
-              <div>
-                <h1>Edit User</h1>
-                <p>Modify the details of this user</p>
+            <div className="form-row">
+              <div className="form-group half-width">
+                <label className="form-label">Assessed Severity</label>
+                <select 
+                  name="severity_assessed" 
+                  className="form-control form-select" 
+                  value={formData.severity_assessed} 
+                  onChange={handleChange}
+                >
+                  <option value="informational">Informational</option>
+                  <option value="low">Low</option>
+                  <option value="medium">Medium</option>
+                  <option value="high">High</option>
+                  <option value="critical">Critical</option>
+                </select>
               </div>
 
-              <Link to="/users" className="btn btn-secondary">
-                Back to List
+              <div className="form-group half-width">
+                <label className="form-label">Assessed CVSS Score</label>
+                <input 
+                  type="number" 
+                  step="0.1" 
+                  name="cvss_score_assessed" 
+                  className="form-control" 
+                  value={formData.cvss_score_assessed} 
+                  onChange={handleChange} 
+                />
+              </div>
+            </div>
+
+            <div className="form-group">
+              <label className="form-label">Summary</label>
+              <textarea 
+                name="summary" 
+                className="form-control" 
+                rows={4} 
+                value={formData.summary} 
+                onChange={handleChange} 
+              />
+            </div>
+
+            <div className="form-group">
+              <label className="form-label">Recommendation</label>
+              <textarea 
+                name="recommendation" 
+                className="form-control" 
+                rows={4} 
+                value={formData.recommendation} 
+                onChange={handleChange} 
+              />
+            </div>
+
+            <div className="form-actions">
+              <button type="submit" className="btn-primary-form">Update Triage</button>
+              
+              <Link to="/triage" className="btn-secondary-form">
+                Cancel
               </Link>
             </div>
 
-            <div className="card">
-
-              {/* Form */}
-              <form className="form-grid-full">
-
-                <div className="form-group full-width">
-                  <h2 className="card-header">User Details</h2>
-                </div>
-
-                <div className="form-group">
-                  <label>First Name</label>
-                  <input type="text" defaultValue="John" />
-                </div>
-
-                <div className="form-group">
-                  <label>Last Name</label>
-                  <input type="text" defaultValue="Doe" />
-                </div>
-
-                <div className="form-group">
-                  <label>Email Address</label>
-                  <input type="email" defaultValue="john@example.com" />
-                </div>
-
-                <div className="form-group">
-                  <label>Role</label>
-                  <select defaultValue="Researcher">
-                    <option>Researcher</option>
-                    <option>Triage</option>
-                    <option>Admin</option>
-                  </select>
-                </div>
-
-                <div className="form-group full-width">
-                  <h2 className="card-header">Security Settings</h2>
-                </div>
-
-                <div className="form-group" style={{ display: 'flex', alignItems: 'center', gap: 15 }}>
-                  <label>Email Verified</label>
-                  <label className="switch">
-                    <input type="checkbox" defaultChecked />
-                    <span className="slider" />
-                  </label>
-                </div>
-
-                <div className="form-group" style={{ display: 'flex', alignItems: 'center', gap: 15 }}>
-                  <label>Two-Factor Authentication (2FA)</label>
-                  <label className="switch">
-                    <input type="checkbox" />
-                    <span className="slider" />
-                  </label>
-                </div>
-
-                <div className="form-actions full-width">
-                  <button className="btn btn-primary">Update User</button>
-                </div>
-
-              </form>
-
-            </div>
-
-          </div>
-        </main>
-
+          </form>
+        </div>
       </div>
+
     </div>
   );
 }

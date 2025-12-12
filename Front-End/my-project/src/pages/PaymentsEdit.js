@@ -1,172 +1,194 @@
-import React from 'react';
-import { Link } from 'react-router-dom';
+import React, { useState, useEffect } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import axios from 'axios';
 import '../assets/style.css';
 
 function PaymentsEdit() {
+  const navigate = useNavigate();
+  const { id } = useParams(); // Get payment ID from URL
+
+  // State matches 'payment_payout' table columns
+  const [formData, setFormData] = useState({
+    bounty_id: '',
+    amount: '',
+    currency: 'USD',
+    method_id: '',
+    account_details: '',
+    transaction_reference: '',
+    payment_status: '',
+    notes: ''
+  });
+
+  // 1. Fetch existing payment data
+  useEffect(() => {
+    // Note: Matches the route defined in your backend
+    axios.get(`http://localhost:3000/api/payment?id=${id}`)
+      .then(response => {
+        // Backend returns an array, take the first item
+        if (response.data && response.data.length > 0) {
+          setFormData(response.data[0]);
+        }
+      })
+      .catch(err => {
+        console.error("Failed to fetch payment data:", err);
+      });
+  }, [id]);
+
+  // 2. Handle input changes
+  const handleChange = (e) => {
+    setFormData({ ...formData, [e.target.name]: e.target.value });
+  };
+
+  // 3. Submit Update
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    try {
+      await axios.put(`http://localhost:3000/api/payment?id=${id}`, formData);
+      navigate('/payments'); // Go back to list on success
+    } catch (err) {
+      console.error("Failed to update payment:", err);
+      alert("Could not update the payment record.");
+    }
+  };
+
   return (
-    <div>
-      <div className="app-container">
+    // Uses Layout, so we only render the content
+    <div className="content-wrapper">
 
-        {/* Sidebar */}
-        <aside className="sidebar">
-          <div className="sidebar-header">
-            <svg xmlns="http://www.w3.org/2000/svg" width={24} height={24} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" style={{ color: '#007bff' }}>
-              <path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2Zm0 14a4 4 0 1 1 4-4A4 4 0 0 1 12 16Z" />
-              <path d="M12 12v-4" />
-            </svg>
-            Cypher Bug Bounty System
-          </div>
-
-          <nav className="sidebar-nav">
-
-            <li className="sidebar-nav-item">
-              <Link to="/">Dashboard</Link>
-            </li>
-
-            <li className="sidebar-nav-item">
-              <Link to="/users">Users</Link>
-            </li>
-
-            <li className="sidebar-nav-item">
-              <Link to="/organizations">Organizations</Link>
-            </li>
-
-            <li className="sidebar-nav-item">
-              <Link to="/contacts">Org Contacts</Link>
-            </li>
-
-            <li className="sidebar-nav-item">
-              <Link to="/social-media">Org Social Media</Link>
-            </li>
-
-            <li className="sidebar-nav-item">
-              <Link to="/programs">Programs</Link>
-            </li>
-
-            <li className="sidebar-nav-item">
-              <Link to="/vulnerabilities">Vulnerabilities</Link>
-            </li>
-
-            <li className="sidebar-nav-item">
-              <Link to="/triage">Triage</Link>
-            </li>
-
-            <li className="sidebar-nav-item">
-              <Link to="/bounties">Bounties</Link>
-            </li>
-
-            <li className="sidebar-nav-item active">
-              <Link to="/payments">Payments</Link>
-            </li>
-
-            <li className="sidebar-nav-item">
-              <Link to="/search">Search</Link>
-            </li>
-
-          </nav>
-        </aside>
-
-        {/* Main Content */}
-        <main className="main-content">
-
-          <header className="top-bar">
-            <div className="top-bar-title">
-              <i className="fas fa-columns" />
-              <h2>Cypher Bug Bounty System</h2>
-            </div>
-          </header>
-
-          <div className="content-wrapper">
-
-            <div className="page-header">
-              <div className="header-text">
-                <h1>Edit Payment</h1>
-              </div>
-            </div>
-
-            <div className="form-container">
-              <div className="form-card">
-
-                <h3 className="form-section-title">Payment Information</h3>
-
-                <form>
-
-                  <div className="form-group">
-                    <label htmlFor="bountyId" className="form-label">Bounty ID</label>
-                    <input type="text" id="bountyId" className="form-control" defaultValue="BNT-001" />
-                  </div>
-
-                  <div className="form-row">
-                    <div className="form-group half-width">
-                      <label htmlFor="amount" className="form-label">Amount</label>
-                      <input type="text" id="amount" className="form-control" defaultValue={5500} />
-                    </div>
-
-                    <div className="form-group half-width">
-                      <label htmlFor="currency" className="form-label">Currency</label>
-                      <select id="currency" className="form-control form-select">
-                        <option selected>USD</option>
-                        <option>EUR</option>
-                        <option>GBP</option>
-                      </select>
-                    </div>
-                  </div>
-
-                  <div className="form-group">
-                    <label htmlFor="paymentMethod" className="form-label">Payment Method</label>
-                    <select id="paymentMethod" className="form-control form-select">
-                      <option value disabled>Select method</option>
-                      <option selected>Bank Transfer</option>
-                      <option>PayPal</option>
-                      <option>Crypto Wallet</option>
-                      <option>Wise</option>
-                    </select>
-                  </div>
-
-                  <div className="form-group">
-                    <label htmlFor="accountDetails" className="form-label">Account Details</label>
-                    <textarea id="accountDetails" className="form-control" rows={4} />
-                  </div>
-
-                  <div className="form-row">
-                    <div className="form-group half-width">
-                      <label htmlFor="txnRef" className="form-label">Transaction Reference</label>
-                      <input type="text" id="txnRef" className="form-control" defaultValue="TXN-12345" />
-                    </div>
-
-                    <div className="form-group half-width">
-                      <label htmlFor="status" className="form-label">Payment Status</label>
-                      <select id="status" className="form-control form-select">
-                        <option>Pending</option>
-                        <option selected>Completed</option>
-                        <option>Failed</option>
-                      </select>
-                    </div>
-                  </div>
-
-                  <div className="form-group">
-                    <label htmlFor="notes" className="form-label">Notes</label>
-                    <textarea id="notes" className="form-control" rows={4} />
-                  </div>
-
-                  <div className="form-actions">
-                    <button type="submit" className="btn-primary-form">Update Payment</button>
-
-                    {/* Cancel → Back to Payments */}
-                    <Link to="/payments" className="btn-secondary-form">
-                      Cancel
-                    </Link>
-                  </div>
-
-                </form>
-
-              </div>
-            </div>
-
-          </div>
-        </main>
-
+      <div className="page-header">
+        <div className="header-text">
+          <h1>Edit Payment (ID: {id})</h1>
+        </div>
       </div>
+
+      <div className="form-container">
+        <div className="form-card">
+
+          <h3 className="form-section-title">Payment Information</h3>
+
+          <form onSubmit={handleSubmit}>
+
+            <div className="form-group">
+              <label className="form-label">Bounty ID</label>
+              <input 
+                type="number" 
+                name="bounty_id" 
+                className="form-control" 
+                value={formData.bounty_id} 
+                onChange={handleChange} 
+                required 
+              />
+            </div>
+
+            <div className="form-row">
+              <div className="form-group half-width">
+                <label className="form-label">Amount</label>
+                <input 
+                  type="number" 
+                  step="0.01" 
+                  name="amount" 
+                  className="form-control" 
+                  value={formData.amount} 
+                  onChange={handleChange} 
+                  required 
+                />
+              </div>
+
+              <div className="form-group half-width">
+                <label className="form-label">Currency</label>
+                <select 
+                  name="currency" 
+                  className="form-control form-select" 
+                  value={formData.currency} 
+                  onChange={handleChange}
+                >
+                  <option value="USD">USD</option>
+                  <option value="EUR">EUR</option>
+                  <option value="GBP">GBP</option>
+                  <option value="EGP">EGP</option>
+                </select>
+              </div>
+            </div>
+
+            <div className="form-group">
+              <label className="form-label">Method ID</label>
+              <input 
+                type="number" 
+                name="method_id" 
+                className="form-control" 
+                placeholder="e.g. 1 (PayPal), 2 (Bank)"
+                value={formData.method_id} 
+                onChange={handleChange} 
+                required 
+              />
+            </div>
+
+            <div className="form-group">
+              <label className="form-label">Account Details</label>
+              <textarea 
+                name="account_details" 
+                className="form-control" 
+                rows={2} 
+                value={formData.account_details} 
+                onChange={handleChange} 
+              />
+            </div>
+
+            <div className="form-row">
+              <div className="form-group half-width">
+                <label className="form-label">Transaction Reference</label>
+                <input 
+                  type="text" 
+                  name="transaction_reference" 
+                  className="form-control" 
+                  value={formData.transaction_reference} 
+                  onChange={handleChange} 
+                />
+              </div>
+
+              <div className="form-group half-width">
+                <label className="form-label">Payment Status</label>
+                <select 
+                  name="payment_status" 
+                  className="form-control form-select" 
+                  value={formData.payment_status} 
+                  onChange={handleChange}
+                >
+                  <option value="initiated">Initiated</option>
+                  <option value="processing">Processing</option>
+                  <option value="completed">Completed</option>
+                  <option value="failed">Failed</option>
+                  <option value="refunded">Refunded</option>
+                </select>
+              </div>
+            </div>
+
+            <div className="form-group">
+              <label className="form-label">Notes</label>
+              <textarea 
+                name="notes" 
+                className="form-control" 
+                rows={4} 
+                value={formData.notes} 
+                onChange={handleChange} 
+              />
+            </div>
+
+            <div className="form-actions">
+              <button type="submit" className="btn-primary-form">
+                Update Payment
+              </button>
+
+              <Link to="/payments" className="btn-secondary-form">
+                Cancel
+              </Link>
+            </div>
+
+          </form>
+
+        </div>
+      </div>
+
     </div>
   );
 }
