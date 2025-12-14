@@ -28,6 +28,7 @@ function Layout() {
             <li className="sidebar-nav-item"><Link to="/bounties">Bounties</Link></li>
             <li className="sidebar-nav-item"><Link to="/payments">Payments</Link></li>
             <li className="sidebar-nav-item"><Link to="/search">Search</Link></li>
+            <li className="sidebar-nav-item"><Link to="/dashboard">Dashboard</Link></li>
           </nav>
         </aside>
 

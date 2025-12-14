@@ -1,48 +1,64 @@
 import './App.css';
 import { BrowserRouter, Routes, Route } from "react-router-dom";
-import Layout from './components/Layout'; // <-- Import the Layout component
+import Layout from './components/Layout';
 
-// --- Import all your page components (no change here) ---
+// --- Page Imports ---
 import Bounties from './pages/bounties';
 import BountiesCreate from './pages/bountiesCreate';
 import BountiesEdit from './pages/bountiesEdit';
+// Removed BountyDetails
+
 import ContactCreate from './pages/contactCreate';
 import ContactEdit from './pages/contactEdit';
 import Contacts from './pages/contacts';
+
+import Dashboard from './pages/dashboard'; // <--- KEEP THIS
+
 import Login from './pages/login';
+
 import OrganizationCreate from './pages/organizationCreate';
 import OrganizationEdit from './pages/organizationEdit';
 import Organizations from './pages/organizations';
+
 import PaymentCreate from './pages/paymentCreate';
 import Payments from './pages/Payments';
 import PaymentsEdit from './pages/PaymentsEdit';
+
 import ProgramEdit from './pages/ProgramEdit';
 import Programs from './pages/Programs';
 import ProgramsCreate from './pages/ProgramsCreate';
+
 import Search from './pages/Search';
+
 import SocialMedia from './pages/SocialMedia';
 import SocialMediaAdds from './pages/SocialMediaAdds';
 import SocialMediaEdit from './pages/SocialMediaEdit';
+
 import Triage from './pages/Triage';
 import TriageCreate from './pages/TriageCreate';
 import TriageEdit from './pages/TriageEdit';
+
 import UserCreate from './pages/UserCreate';
 import UserEdit from './pages/UserEdit';
 import Users from './pages/Users';
+
 import VulnerabilitiesCreate from './pages/VulnerabilitiesCreate';
 import VulnerabilityEdit from './pages/VulnerabilityEdit';
 import Vulnerabilities from './pages/Vulnerabilities';
+// Removed VulnerabilityDetails
 
 function App() {
   return (
     <BrowserRouter>
       <Routes>
-        {/* Route for pages WITHOUT the sidebar */}
+        {/* Default Route is Login */}
+        <Route path="/" element={<Login />} />
         <Route path="/login" element={<Login />} />
 
-        {/* --- ALL ROUTES THAT NEED THE SIDEBAR GO INSIDE HERE --- */}
+        {/* Protected Routes (With Sidebar) */}
         <Route element={<Layout />}>
           
+          <Route path="/dashboard" element={<Dashboard />} /> {/* <--- KEEP THIS */}
 
           {/* Users */}
           <Route path="/users" element={<Users />} />
@@ -54,7 +70,7 @@ function App() {
           <Route path="/organizations/create" element={<OrganizationCreate />} />
           <Route path="/organizations/edit/:id" element={<OrganizationEdit />} />
 
-          {/* Bounties */}
+          {/* Bounties (Details route removed) */}
           <Route path="/bounties" element={<Bounties />} />
           <Route path="/bounties/create" element={<BountiesCreate />} />
           <Route path="/bounties/edit/:id" element={<BountiesEdit />} />
@@ -79,7 +95,7 @@ function App() {
           <Route path="/triage/create" element={<TriageCreate />} />
           <Route path="/triage/edit/:id" element={<TriageEdit />} />
 
-          {/* Vulnerabilities */}
+          {/* Vulnerabilities (Details route removed) */}
           <Route path="/vulnerabilities" element={<Vulnerabilities />} />
           <Route path="/vulnerabilities/create" element={<VulnerabilitiesCreate />} />
           <Route path="/vulnerabilities/edit/:id" element={<VulnerabilityEdit />} />
