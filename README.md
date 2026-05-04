@@ -46,6 +46,38 @@ During the development of this project, I mastered several core concepts:
 - Handled **CORS** (Cross-Origin Resource Sharing) to allow the frontend and backend to communicate across different ports.
 - Implemented dynamic UI updates based on backend responses.
 
+## 👥 Use Cases
+The platform serves three main types of users:
+- **Security Researchers**: Discover vulnerabilities and submit detailed reports to earn rewards.
+- **Organizations**: Manage bug bounty programs and track security improvements across their assets.
+- **Triage Staff**: Review incoming reports, assess severity, and facilitate communication between researchers and companies.
+
+## 🔄 System Flow
+The following diagram describes the lifecycle of a vulnerability report within the system:
+
+```mermaid
+sequenceDiagram
+    participant R as Researcher
+    participant F as React Frontend
+    participant B as Node.js Backend
+    participant D as MySQL Database
+    participant O as Organization
+
+    R->>F: Submits Vulnerability Report
+    F->>B: POST /api/report
+    B->>D: INSERT INTO vulnerability_report
+    D-->>B: Success (Report ID)
+    B-->>F: HTTP 201 Created
+    F-->>R: "Report Submitted Successfully"
+    
+    O->>F: Logs in to Dashboard
+    F->>B: GET /api/report?id=%
+    B->>D: SELECT * FROM vulnerability_report
+    D-->>B: Returns Report Data
+    B-->>F: Returns JSON Array
+    F-->>O: Displays reports on Dashboard
+```
+
 ## ⚙️ How to Setup & Run
 
 ### 1. Database Setup
