@@ -12,7 +12,7 @@ import ContactCreate from './pages/contactCreate';
 import ContactEdit from './pages/contactEdit';
 import Contacts from './pages/contacts';
 
-import Dashboard from './pages/dashboard'; // <--- KEEP THIS
+import Dashboard from './pages/dashboard'; 
 
 import Login from './pages/login';
 

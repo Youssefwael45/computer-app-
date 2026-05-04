@@ -34,11 +34,11 @@ function Dashboard() {
           triagesRes,
           bountiesRes
         ] = await Promise.all([
-          axios.get("http://localhost:3000/api/user/?id=%"),
+          axios.get("http://localhost:3000/api/user?id=%"),
           axios.get("http://localhost:3000/api/program?id=%"),
-          axios.get("http://localhost:3000/api/Report?id=%"),
+          axios.get("http://localhost:3000/api/report?id=%"),
           axios.get("http://localhost:3000/api/organization?id=%"),
-          axios.get("http://localhost:3000/api/orgcontact?id=%"),
+          axios.get("http://localhost:3000/api/orgContact?id=%"),
           axios.get("http://localhost:3000/api/orgSocialMedia?id=%"),
           axios.get("http://localhost:3000/api/payment?id=%"),
           axios.get("http://localhost:3000/api/triage?id=%"),
