@@ -1,5 +1,8 @@
 # Cypher Project: Full-Stack Overview
 
+> **💡 TIP:** To view this file professionally in VS Code, press **`Ctrl + Shift + V`** to open the Preview.
+
+
 This document explains how the **Cypher** project is structured and how the React frontend communicates with the Node.js/Express backend.
 
 ---

@@ -1,4 +1,7 @@
 # Full-Stack Development Study Guide
+
+> **💡 TIP:** To view this file professionally in VS Code, press **`Ctrl + Shift + V`** to open the Preview.
+
 ### Computer App (Node.js & React) Project
 
 ---
