@@ -1,12 +1,5 @@
 # Computer App: Full-Stack Learning Project
 
-A comprehensive full-stack application built with **Node.js**, **Express**, **MySQL**, and **React**. This project represents my journey in learning how to build and connect all the pieces of a modern web application.
-
-## 🚀 Project Overview
-This project is a complete system for managing organizations, users, and vulnerability reports. It features a robust backend API and a dynamic React dashboard that displays real-time data from the database.
-
-## 🛠️ Technologies Used
-
 ![HTML5](https://img.shields.io/badge/html5-%23E34F26.svg?style=for-the-badge&logo=html5&logoColor=white)
 ![CSS3](https://img.shields.io/badge/css3-%231572B6.svg?style=for-the-badge&logo=css3&logoColor=white)
 ![JavaScript](https://img.shields.io/badge/javascript-%23F7DF1E.svg?style=for-the-badge&logo=javascript&logoColor=black)
@@ -16,6 +9,12 @@ This project is a complete system for managing organizations, users, and vulnera
 ![MySQL](https://img.shields.io/badge/mysql-%2300f.svg?style=for-the-badge&logo=mysql&logoColor=white)
 ![Postman](https://img.shields.io/badge/Postman-FF6C37?style=for-the-badge&logo=postman&logoColor=white)
 
+A comprehensive full-stack application built with **Node.js**, **Express**, **MySQL**, and **React**. This project represents my journey in learning how to build and connect all the pieces of a modern web application.
+
+## 🚀 Project Overview
+This project is a complete system for managing organizations, users, and vulnerability reports. It features a robust backend API and a dynamic React dashboard that displays real-time data from the database.
+
+## 🛠️ Technologies Used
 - **Frontend**: React.js, Axios, React Router, Vanilla CSS.
 - **Backend**: Node.js, Express.js.
 - **Database**: MySQL.
@@ -95,6 +94,3 @@ npm start
 cd Front-End/my-project
 npm start
 ```
-
----
-*Created by [Youssef Wael](https://github.com/Youssefwael45) as a semester project for Computer Applications in Business.*
