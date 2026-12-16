@@ -1,4 +1,4 @@
-# 🛡️ Cypher Admin: Bug Bounty Platform (Full-Stack)
+# 🛡️ Cypher Admin Prototype: Bug Bounty Platform (Node.js + MySQL)
 
 ![Node.js](https://img.shields.io/badge/Node.js-339933?logo=nodedotjs&logoColor=white)
 ![Express](https://img.shields.io/badge/Express_5-000000?logo=express&logoColor=white)
@@ -7,7 +7,9 @@
 ![Postman](https://img.shields.io/badge/Postman-FF6C37?logo=postman&logoColor=white)
 ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black)
 
-An admin dashboard and REST API for **Cypher**, a bug bounty platform.
+An early full-stack prototype of the admin side of **Cypher**, a bug bounty platform.
+It was built as a course project to design and test the data model.
+The final Cypher graduation project was later built with FastAPI, React, PostgreSQL, Redis and Supabase.
 On the platform, organizations publish security programs and researchers submit vulnerability reports. Staff then triage the reports, and the researchers receive bounties.
 
 The project covers the full stack:
