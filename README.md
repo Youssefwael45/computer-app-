@@ -1,109 +1,241 @@
-# Computer App: Full-Stack Learning Project
+# 🛡️ Cypher Admin: Bug Bounty Platform (Full-Stack)
 
-![HTML5](https://img.shields.io/badge/html5-%23E34F26.svg?style=for-the-badge&logo=html5&logoColor=white)
-![CSS3](https://img.shields.io/badge/css3-%231572B6.svg?style=for-the-badge&logo=css3&logoColor=white)
-![JavaScript](https://img.shields.io/badge/javascript-%23F7DF1E.svg?style=for-the-badge&logo=javascript&logoColor=black)
-![Node.js](https://img.shields.io/badge/node.js-6DA55F?style=for-the-badge&logo=node.js&logoColor=white)
-![React](https://img.shields.io/badge/react-%2320232a.svg?style=for-the-badge&logo=react&logoColor=%2361DAFB)
-![Express.js](https://img.shields.io/badge/express.js-%23404d59.svg?style=for-the-badge&logo=express&logoColor=%2361DAFB)
-![MySQL](https://img.shields.io/badge/mysql-%2300f.svg?style=for-the-badge&logo=mysql&logoColor=white)
-![Postman](https://img.shields.io/badge/Postman-FF6C37?style=for-the-badge&logo=postman&logoColor=white)
+![Node.js](https://img.shields.io/badge/Node.js-339933?logo=nodedotjs&logoColor=white)
+![Express](https://img.shields.io/badge/Express_5-000000?logo=express&logoColor=white)
+![MySQL](https://img.shields.io/badge/MySQL-4479A1?logo=mysql&logoColor=white)
+![React](https://img.shields.io/badge/React_19-61DAFB?logo=react&logoColor=black)
+![Postman](https://img.shields.io/badge/Postman-FF6C37?logo=postman&logoColor=white)
+![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black)
 
-A comprehensive full-stack application built with **Node.js**, **Express**, **MySQL**, and **React**. This project represents my journey in learning how to build and connect all the pieces of a modern web application.
+An admin dashboard and REST API for **Cypher**, a bug bounty platform.
+On the platform, organizations publish security programs and researchers submit vulnerability reports. Staff then triage the reports, and the researchers receive bounties.
 
-## 🚀 Project Overview
+The project covers the full stack:
+- a **27-table relational MySQL database**
+- a **Node.js / Express** API in an MVC style (routes → controllers → DB)
+- a **React** dashboard to manage each entity
 
-This project is a complete system for managing organizations, users, and vulnerability reports. It features a robust backend API and a dynamic React dashboard that displays real-time data from the database.
+---
 
-## 🛠️ Technologies Used
+## ✨ Features
 
-- **Frontend**: React.js, Axios, React Router, Vanilla CSS.
-- **Backend**: Node.js, Express.js.
-- **Database**: MySQL.
-- **Tools**: Postman (for API testing), npm.
+- **Organizations:** profile, verification status, contacts and social media links
+- **Programs:** reward ranges, policies, visibility, NDA, and in-scope assets
+- **Vulnerability reports:** severity, CVSS score, CVE id, steps to reproduce, impact, and status lifecycle
+- **Triage:** staff reviewers assess the severity and CVSS score and give a recommendation
+- **Bounties and payments:** bounty and bonus amounts, tax deduction, payout status and payment methods
+- **Users and auth:** a login endpoint, user CRUD, and user types (researcher / organization / staff)
+- **Global search** across entities
+- A **Postman collection** with an example request for every endpoint
 
-## 🧠 Key Learnings & Features
+---
 
-During the development of this project, I mastered several core concepts:
-
-### 1. Backend API Development (Node.js & Express)
-
-- Built a RESTful API with multiple endpoints.
-- Implemented **CRUD** operations:
-  - **POST**: Creating new users, programs, and reports.
-  - **GET**: Retrieving and filtering data.
-  - **PUT**: Updating existing records.
-  - **DELETE**: Securely removing data.
-- Handled request parameters and body data using Express middleware.
-
-### 2. Database Management (MySQL)
-
-- Designed a complex relational database schema with multiple tables.
-- Wrote efficient SQL queries to interact with data.
-- Connected Node.js to MySQL using the `mysql` driver.
-
-### 3. API Testing (Postman)
-
-- Used **Postman** extensively to test every route and ensure the backend returns the correct JSON data before connecting it to the frontend.
-
-### 4. Full-Stack Integration
-
-- Connected the React frontend to the Node.js backend using **Axios**.
-- Handled **CORS** (Cross-Origin Resource Sharing) to allow the frontend and backend to communicate across different ports.
-- Implemented dynamic UI updates based on backend responses.
-
-## 👥 Use Cases
-
-The platform serves three main types of users:
-
-- **Security Researchers**: Discover vulnerabilities and submit detailed reports to earn rewards.
-- **Organizations**: Manage bug bounty programs and track security improvements across their assets.
-- **Triage Staff**: Review incoming reports, assess severity, and facilitate communication between researchers and companies.
-
-## 🔄 System Flow
-
-The following diagram describes the lifecycle of a vulnerability report within the system:
+## 🏗️ Architecture
 
 ```mermaid
-sequenceDiagram
-    participant R as Researcher
-    participant F as React Frontend
-    participant B as Node.js Backend
-    participant D as MySQL Database
-    participant O as Organization
+flowchart LR
+    A([👤 Admin]) --> FE
 
-    R->>F: Submits Vulnerability Report
-    F->>B: POST /api/report
-    B->>D: INSERT INTO vulnerability_report
-    D-->>B: Success (Report ID)
-    B-->>F: HTTP 201 Created
-    F-->>R: "Report Submitted Successfully"
-    
-    O->>F: Logs in to Dashboard
-    F->>B: GET /api/report?id=%
-    B->>D: SELECT * FROM vulnerability_report
-    D-->>B: Returns Report Data
-    B-->>F: Returns JSON Array
-    F-->>O: Displays reports on Dashboard
+    subgraph FE[Frontend · React 19]
+        RR[React Router]
+        PG[Pages<br/>Dashboard · Users · Organizations · Programs<br/>Vulnerabilities · Triage · Bounties · Payments<br/>Contacts · Social Media · Search]
+        RR --> PG
+    end
+
+    PG -- "fetch · JSON over HTTP" --> API
+
+    subgraph BE[Backend · Node.js + Express 5]
+        API[app.js · CORS · JSON]
+        RT[routes/*Routes.js]
+        CT[api/*Controller.js]
+        DBC[db.js · mysql2]
+        API --> RT --> CT --> DBC
+    end
+
+    DBC -- "parameterized SQL" --> DB[(MySQL · cypher<br/>27 tables)]
+    PM[[Postman collection]] -. tests .-> API
 ```
 
-## ⚙️ How to Setup & Run
+---
 
-### 1. Database Setup
+## 🗄️ Database Design (ERD: core entities)
 
-1. Create a database named `cypher` in MySQL.
-2. Import the schema file located at `Back-End/models/cypher V1.6.sql`.
+The full schema has **27 tables**, including negotiations, disclosure requests, audit log, attachments, reputation and teams.
+The diagram below shows the main business flow.
+The full ERD is in [`Back-End/models/cypher ERD.pdf`](Back-End/models/cypher%20ERD.pdf) and the SQL in [`Back-End/models/cypher V1.6.sql`](Back-End/models/cypher%20V1.6.sql).
 
-### 2. Run the Backend
+```mermaid
+erDiagram
+    USER ||--o| RESEARCHER : "is a"
+    USER ||--o| STAFF : "is a"
+    USER ||--o| ORGANIZATION_MEMBER : "is a"
+    ORGANIZATION ||--o{ ORGANIZATION_MEMBER : employs
+    ORGANIZATION ||--o{ ORGANIZATION_CONTACT : has
+    ORGANIZATION ||--o{ ORGANIZATION_SOCIAL_MEDIA : has
+    ORGANIZATION ||--o{ PROGRAM : runs
+    PROGRAM ||--o{ PROGRAM_SCOPE_ASSET : "defines scope"
+    PROGRAM ||--o{ VULNERABILITY_REPORT : receives
+    RESEARCHER ||--o{ VULNERABILITY_REPORT : submits
+    VULNERABILITY_REPORT ||--o{ TRIAGE : "reviewed in"
+    STAFF ||--o{ TRIAGE : performs
+    VULNERABILITY_REPORT ||--o{ BOUNTY : earns
+    TRIAGE ||--o{ BOUNTY : justifies
+    BOUNTY ||--o{ PAYMENT_PAYOUT : "paid via"
+    PAYMENT_METHOD ||--o{ PAYMENT_PAYOUT : uses
+    RESEARCHER ||--o{ PAYMENT_PAYOUT : receives
+
+    USER {
+        int user_id PK
+        varchar email
+        varchar password_hash
+        enum user_type
+        enum account_status
+        tinyint two_factor_enabled
+    }
+    RESEARCHER {
+        int researcher_id PK,FK
+        varchar username
+        int reputation_score
+        decimal total_earnings
+    }
+    ORGANIZATION {
+        int organization_id PK
+        int owner_user_id FK
+        varchar name
+        varchar industry
+        enum verification_status
+    }
+    PROGRAM {
+        int program_id PK
+        int organization_id FK
+        varchar program_name
+        decimal min_reward
+        decimal max_reward
+        enum status
+        enum visibility
+    }
+    VULNERABILITY_REPORT {
+        int report_id PK
+        int researcher_id FK
+        int program_id FK
+        varchar title
+        enum severity
+        decimal cvss_score
+        varchar cve_id
+        enum status
+    }
+    TRIAGE {
+        int triage_id PK
+        int report_id FK
+        int reviewer_id FK
+        enum severity_assessed
+        decimal cvss_score_assessed
+        enum status
+    }
+    BOUNTY {
+        int bounty_id PK
+        int report_id FK
+        int researcher_id FK
+        int program_id FK
+        int triage_id FK
+        decimal bounty_amount
+        enum payment_status
+    }
+    PAYMENT_PAYOUT {
+        int payout_id PK
+        int bounty_id FK
+        int method_id FK
+        decimal amount
+        enum payment_status
+    }
+```
+
+---
+
+## 🔌 REST API
+
+Base URL: `http://localhost:3000/api` (the backend port is set in `oop_server.js`)
+
+| Resource | Endpoint | Methods |
+|---|---|---|
+| Auth | `/login?email=&password_hash=` | `GET` |
+| Users | `/user` | `GET` `POST` `PUT` `DELETE` |
+| Organizations | `/organization` | `GET` `POST` `PUT` `DELETE` |
+| Organization contacts | `/orgContact` | `GET` `POST` `PUT` `DELETE` |
+| Organization social media | `/orgSocialMedia` | `GET` `POST` `PUT` `DELETE` |
+| Programs | `/program` | `GET` `POST` `PUT` `DELETE` |
+| Vulnerability reports | `/report` | `GET` `POST` `PUT` `DELETE` |
+| Triage | `/triage` | `GET` `POST` `PUT` `DELETE` |
+| Bounties | `/bounty` | `GET` `POST` `PUT` `DELETE` |
+| Payments | `/payment` | `GET` `POST` `PUT` `DELETE` |
+| Search | `/search` | `GET` |
+
+To try every request, import [`Back-End/models/cypher.postman_collection.json`](Back-End/models/cypher.postman_collection.json) into Postman.
+Example bodies are in `Back-End/models/exmple post for eatch one.txt`.
+
+---
+
+## 🧰 Tech Stack
+
+| Layer | Technologies |
+|---|---|
+| Frontend | React 19, React Router 6, CSS |
+| Backend | Node.js, Express 5, mysql2, CORS, nodemon |
+| Database | MySQL / MariaDB: 27 tables, foreign keys, enums, sample data |
+| Tools | Postman, phpMyAdmin / XAMPP, Git |
+
+---
+
+## 📁 Project Structure
+
+```
+computer-app-/
+├── Back-End/
+│   ├── oop_server.js        # Entry point (starts the server)
+│   ├── app.js               # Express app, middleware, route mounting
+│   ├── db.js                # MySQL connection
+│   ├── routes/              # One router per resource
+│   ├── api/                 # Controllers (SQL queries + responses)
+│   └── models/              # ERD (PDF), SQL schema + seed, Postman collection
+├── Front-End/my-project/
+│   └── src/
+│       ├── pages/           # CRUD pages for every entity + dashboard + login
+│       ├── components/      # Layout
+│       └── assets/          # Styles, logo
+├── PROJECT_OVERVIEW.md
+└── STUDY_GUIDE.md
+```
+
+---
+
+## 🚀 Getting Started
 
 ```bash
+# 1. Database
+mysql -u root -p -e "CREATE DATABASE cypher;"
+mysql -u root -p cypher < "Back-End/models/cypher V1.6.sql"
+
+# 2. Backend   (edit Back-End/db.js with your MySQL credentials)
 cd Back-End
+npm install
+npm start
+
+# 3. Frontend
+cd ../Front-End/my-project
+npm install
 npm start
 ```
 
-### 3. Run the Frontend
+---
 
-```bash
-cd Front-End/my-project
-npm start
-```
+## 🛣️ Possible Improvements
+- Move DB credentials to `.env`, hash passwords with bcrypt, and switch login to `POST` with JWT
+- Add RESTful `/:id` routes and request validation
+- Paginate the list endpoints
+
+---
+
+## 👤 Author
+
+**Youssef Wael Mahmoud**
+[GitHub @Youssefwael45](https://github.com/Youssefwael45)
